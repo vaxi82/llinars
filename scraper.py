@@ -212,7 +212,13 @@ def main():
     if os.path.isfile("partidos.json"):
         try:
             with open("partidos.json", encoding="utf-8") as f:
-                antiguos = json.load(f)
+                crudo = json.load(f)
+            if isinstance(crudo, dict):
+                antiguos = crudo.get("partidos", [])
+            else:
+                antiguos = crudo
+            if not isinstance(antiguos, list):
+                antiguos = []
         except Exception:
             antiguos = []
 
@@ -272,8 +278,12 @@ def main():
             sys.exit(0)
         sys.exit(1)
 
+    salida = {
+        "generado": datetime.now().isoformat(timespec="seconds"),
+        "partidos": partidos,
+    }
     with open("partidos.json", "w", encoding="utf-8") as f:
-        json.dump(partidos, f, ensure_ascii=False, indent=2)
+        json.dump(salida, f, ensure_ascii=False, indent=2)
     for fich in usados:           # los ficheros de entrada ya están procesados
         try:
             os.remove(fich)

@@ -1,0 +1,30 @@
+name: Keep Alive
+
+# GitHub DESACTIVA automáticamente los workflows programados (cron) si el
+# repositorio lleva ~60 días sin actividad. Este workflow hace un commit
+# semanal vacío para que el repo nunca se considere inactivo y el scraper
+# de "Actualizar Partidos" siga corriendo para siempre.
+on:
+  schedule:
+    - cron: '0 3 * * 3'   # cada miércoles a las 03:00 UTC
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  keepalive:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout del repositorio
+        uses: actions/checkout@v5
+
+      - name: Commit de actividad
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          date -u +"Actividad semanal: %Y-%m-%dT%H:%M:%SZ" > .keepalive
+          git add .keepalive
+          git commit -m "chore: mantener workflows activos [skip ci]" || echo "Sin cambios"
+          git pull --rebase origin main
+          git push
